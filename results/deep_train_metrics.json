@@ -1,0 +1,57 @@
+{
+  "data_dir": "/home/devon/.cache/kagglehub/datasets/manjilkarki/deepfake-and-real-images/versions/1/Dataset",
+  "history": [
+    {
+      "epoch": 1,
+      "train_accuracy": 0.7746851851851851,
+      "train_loss": 0.48551337703952085,
+      "val_accuracy": 0.7848333333333334,
+      "val_auc": 0.8798278888888889,
+      "val_best_threshold": 0.5233202893733978,
+      "val_best_threshold_accuracy": 0.7913333333333333,
+      "val_best_threshold_auc": 0.8798278888888889,
+      "val_best_threshold_f1": 0.8057107386716326,
+      "val_f1": 0.8037695698434413
+    },
+    {
+      "epoch": 2,
+      "train_accuracy": 0.9567407407407408,
+      "train_loss": 0.11194242219792472,
+      "val_accuracy": 0.9721666666666666,
+      "val_auc": 0.9972172222222222,
+      "val_best_threshold": 0.801057838857174,
+      "val_best_threshold_accuracy": 0.9746666666666667,
+      "val_best_threshold_auc": 0.9972172222222222,
+      "val_best_threshold_f1": 0.9744365960309451,
+      "val_f1": 0.9726364083237752
+    },
+    {
+      "epoch": 3,
+      "train_accuracy": 0.9791481481481481,
+      "train_loss": 0.055514054921490176,
+      "val_accuracy": 0.978,
+      "val_auc": 0.9976436666666667,
+      "val_best_threshold": 0.5560992429256439,
+      "val_best_threshold_accuracy": 0.9786666666666667,
+      "val_best_threshold_auc": 0.9976436666666667,
+      "val_best_threshold_f1": 0.9788569540799471,
+      "val_f1": 0.9782894736842105
+    },
+    {
+      "epoch": 4,
+      "train_accuracy": 0.9826851851851852,
+      "train_loss": 0.043297301460057495,
+      "val_accuracy": 0.9816666666666667,
+      "val_auc": 0.9983083333333332,
+      "val_best_threshold": 0.45911926329135505,
+      "val_best_threshold_accuracy": 0.982,
+      "val_best_threshold_auc": 0.9983083333333332,
+      "val_best_threshold_f1": 0.9821782178217822,
+      "val_f1": 0.9818361955085865
+    }
+  ],
+  "image_size": 224,
+  "model": "efficientnet_b0",
+  "model_path": "models/deep_efficientnet_b0.pt",
+  "samples": 60000
+}

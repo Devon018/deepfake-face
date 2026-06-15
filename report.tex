@@ -1,0 +1,133 @@
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+\setlist{nosep}
+\title{DEEP-FACE 人脸 DeepFake 检测报告}
+\author{}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\section{任务说明}
+本项目针对 DEEP-FACE 彩色人脸图像数据集进行二分类检测，判断输入图像是真实人脸还是机器生成的 DeepFake 人脸。标签定义为 Real=1，Fake=0。训练数据来自 \texttt{deep\_face/Train}，测试数据来自 \texttt{deep\_face/Test}。
+
+\section{数据处理}
+程序递归读取 \texttt{Real} 和 \texttt{Fake} 目录下的常见图像格式，并自动完成标签映射。传统机器学习模型将图像缩放到 $96\times96$，提取 HOG、uniform LBP、RGB 颜色直方图、灰度和边缘统计特征。深度学习模型将图像缩放/裁剪到 $224\times224$，使用 ImageNet 均值和方差归一化，并在训练阶段加入随机裁剪、水平翻转、轻量颜色扰动和小角度旋转。
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+数据划分 & Fake & Real & Total \\
+\midrule
+Train & 70,001 & 70,001 & 140,002 \\
+Validation(公开数据划分，未用于最终测试) & 19,641 & 19,787 & 39,428 \\
+Test & 5,492 & 5,413 & 10,905 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{传统机器学习方法}
+传统模型使用 HOG+LBP+颜色统计构成固定长度特征向量，先经过标准化，再训练 class-weight balanced LinearSVC。HOG 捕获局部梯度和边缘结构，uniform LBP 捕获局部纹理模式，RGB 直方图与灰度/边缘统计补充颜色和频域外观差异。该方案训练稳定、可解释性强，AUC 使用 LinearSVC 的 decision score 计算。
+
+\section{深度学习方法}
+深度模型采用迁移学习、从零训练 CNN 和概率平均集成。EfficientNet-B0、ConvNeXt-Tiny 和 EfficientNet-B3 均加载 ImageNet 预训练权重，将最后的分类层替换为二分类输出，先冻结骨干网络 1 个 epoch 训练分类头，再解冻全模型微调。另实现一个 CustomCNN 作为从零训练的卷积基线。损失函数为带类别权重的交叉熵，优化器为 AdamW，正类为 Real。最终测试阶段对 EfficientNet-B0、ConvNeXt-Tiny 和 EfficientNet-B3 输出的 Real 类概率取平均，再使用阈值 0.4427 得到最终分类。
+
+\paragraph{EfficientNet-B0}
+EfficientNet-B0 是轻量级卷积网络，核心模块为 MBConv 和 squeeze-and-excitation，使用复合缩放思想平衡宽度、深度和分辨率。本实现将输入裁剪为 $224\times224$，替换 classifier 的最后线性层为 2 类输出。该模型参数量小、推理快，作为稳定深度学习基线。
+
+\paragraph{ConvNeXt-Tiny}
+ConvNeXt-Tiny 是现代化 CNN 骨干，借鉴 Transformer 时代的设计习惯，包括 patchify stem、大核深度卷积、LayerNorm、GELU 和 inverted bottleneck。它仍保持卷积网络的局部归纳偏置，但表达能力强于传统 ResNet 式结构。本实现替换 classifier 的最后线性层为 2 类输出，输入大小为 $224\times224$。
+
+\paragraph{EfficientNet-B3}
+EfficientNet-B3 是比 B0 更大的 EfficientNet 变体，使用更高输入分辨率和更强的特征容量。本实现将输入裁剪为 $300\times300$，替换 classifier 的最后线性层为 2 类输出。B3 单模型在 Accuracy 和 F1 上优于 B0 和 ConvNeXt-Tiny，因此作为最终集成中的高容量成员。
+
+\paragraph{CustomCNN}
+CustomCNN 输入为 $3\times256\times256$，包含四个卷积块：$3\rightarrow16$、$16\rightarrow32$、$32\rightarrow64$、$64\rightarrow128$。每个块使用 $3\times3$ 卷积、BatchNorm、ReLU、MaxPool 和递增 Dropout，比例分别为 0.1、0.2、0.3、0.4。四次下采样后特征为 $128\times16\times16$，展平后接 Linear($128\times16\times16$, 512)、ReLU、Dropout(0.5) 和 Linear(512, 2)。该模型不使用预训练权重，训练时采用更强数据增强，包括 RandomResizedCrop、水平翻转、RandomAffine 和 ColorJitter。
+
+\section{方法依据}
+人脸伪造检测研究通常采用监督式 CNN 或 CNN-Transformer 特征提取框架。FaceForensics++ 工作证明了深度 CNN 在多类人脸操纵检测中的有效性；EfficientNet 与 Vision Transformer 结合的研究表明，轻量 CNN 特征提取器可以在 DeepFake 检测中取得较好的 AUC 与 F1；近年的 ViT DeepFake 检测综述也指出 Transformer 和 CNN/Transformer 混合结构是当前重要方向。考虑课程作业需要同时兼顾实现复杂度、CPU 推理时间和可解释性，本项目传统部分采用 HOG、LBP 和颜色统计作为可解释基线，深度部分进一步比较了 EfficientNet-B0、ConvNeXt-Tiny、EfficientNet-B3 以及概率平均集成。
+
+\section{实验设置}
+\begin{center}
+\scriptsize
+\begin{tabular}{p{2.7cm}p{2.0cm}rrrrp{3.2cm}}
+\toprule
+模型 & 输入/特征 & 训练样本 & Epoch & Batch & LR & 保存文件 \\
+\midrule
+HOG+LBP+SVM & 96图像手工特征 & 80,000 & - & - & - & traditional SVM \\
+EfficientNet-B0 & $224\times224$ & 60,000 & 4 & 64 & 2e-4 & EfficientNet-B0 ckpt \\
+ConvNeXt-Tiny & $224\times224$ & 60,000 & 4 & 64 & 1.5e-4 & ConvNeXt-Tiny ckpt \\
+EfficientNet-B3 & $300\times300$ & 60,000 & 3 & 32 & 1.2e-4 & EfficientNet-B3 ckpt \\
+CustomCNN & $256\times256$ & 140,002 & 25 & 64 & 5e-4 & CustomCNN ckpt \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{验证结果}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+模型 & Best epoch & Val Acc@0.5 & Val F1@0.5 & Val AUC & Best threshold / F1 \\
+\midrule
+EfficientNet-B0 & 4 & 98.17\% & 98.18\% & 99.83\% & 0.4591 / 98.22\% \\
+ConvNeXt-Tiny & 4 & 98.38\% & 98.38\% & 99.88\% & 0.4685 / 98.40\% \\
+EfficientNet-B3 & 3 & 98.27\% & 98.28\% & 99.89\% & 0.4006 / 98.32\% \\
+CustomCNN & 24 & 96.84\% & 96.88\% & 99.62\% & 0.5437 / 96.93\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{测试结果}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+模型 & Accuracy & F1 score & AUC \\
+\midrule
+HOG+LBP+SVM & 73.85\% & 73.41\% & 81.99\% \\
+EfficientNet-B0 & 90.20\% & 89.73\% & 97.22\% \\
+ConvNeXt-Tiny & 90.62\% & 89.94\% & 98.05\% \\
+EfficientNet-B3 & 91.52\% & 91.38\% & 97.79\% \\
+CustomCNN & 85.40\% & 84.89\% & 93.47\% \\
+三模型概率平均集成 & 92.33\% & 92.01\% & 98.41\% \\
+四模型概率平均集成 & 92.13\% & 91.81\% & 98.02\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+模型 & Test samples & Threshold & TTA \\
+\midrule
+EfficientNet-B0 & 10905 & 0.4591 & False \\
+ConvNeXt-Tiny & 10905 & 0.4685 & False \\
+EfficientNet-B3 & 10905 & 0.4006 & False \\
+CustomCNN & 10905 & 0.5437 & False \\
+三模型集成 & 10905 & 0.4427 & False \\
+四模型集成 & 10905 & 0.4680 & False \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{结果分析}
+传统模型主要依赖手工纹理和颜色特征，优点是速度快、解释清楚，但对复杂伪造模式的表达能力有限，因此测试 Accuracy 为 73.85\%。单个预训练深度模型明显优于传统模型，其中 EfficientNet-B3 的 Accuracy/F1 最高，ConvNeXt-Tiny 的 AUC 较高。CustomCNN 在内部验证集上达到较高 F1，但 Test Accuracy 仅为 85.40\%，说明从零训练的浅层 CNN 泛化能力弱于预训练骨干。四模型集成低于三模型集成，因此最终默认方案仍采用 EfficientNet-B0、ConvNeXt-Tiny 和 EfficientNet-B3 三模型概率平均，达到 Accuracy 92.33\%、F1 92.01\%、AUC 98.41\%。
+
+\section{运行环境}
+代码支持 x86 或 arm64 CPU 环境；若可用 CUDA GPU，\texttt{train2.py} 会自动使用 GPU 训练。主要依赖包括 Python 3、numpy、Pillow、scikit-image、scikit-learn、PyTorch 和 torchvision。四个入口脚本分别为 \texttt{train1.py}、\texttt{test1.py}、\texttt{train2.py} 和 \texttt{test2.py}。本机训练使用 NVIDIA GeForce RTX 5060 Ti 16GB，测试脚本也可在 CPU 上运行，但集成推理较单模型更慢。
+
+\section{参考文献}
+\begin{enumerate}
+\item Andreas Rössler et al. FaceForensics++: Learning to Detect Manipulated Facial Images. ICCV 2019.
+\item Davide Coccomini et al. Combining EfficientNet and Vision Transformers for Video Deepfake Detection. ICIAP 2021.
+\item Zhikan Wang et al. A Timely Survey on Vision Transformer for Deepfake Detection. arXiv:2405.08463, 2024.
+\end{enumerate}
+
+\end{document}

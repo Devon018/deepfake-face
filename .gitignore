@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local datasets and generated submission archives
+deep_face/
+Dataset/
+data/
+*.zip
+
+# Trained weights are too large for a normal GitHub code release.
+models/
+
+# LaTeX build byproducts
+*.aux
+*.log
+*.out
+*.toc

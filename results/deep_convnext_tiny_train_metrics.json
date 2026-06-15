@@ -1,0 +1,57 @@
+{
+  "data_dir": "/home/devon/.cache/kagglehub/datasets/manjilkarki/deepfake-and-real-images/versions/1/Dataset",
+  "history": [
+    {
+      "epoch": 1,
+      "train_accuracy": 0.7339259259259259,
+      "train_loss": 0.5316502926261337,
+      "val_accuracy": 0.7823333333333333,
+      "val_auc": 0.8698753333333333,
+      "val_best_threshold": 0.39930808266997336,
+      "val_best_threshold_accuracy": 0.7766666666666666,
+      "val_best_threshold_auc": 0.8698753333333333,
+      "val_best_threshold_f1": 0.8018337769890564,
+      "val_f1": 0.7897617514488088
+    },
+    {
+      "epoch": 2,
+      "train_accuracy": 0.9633333333333334,
+      "train_loss": 0.09286228276982351,
+      "val_accuracy": 0.9796666666666667,
+      "val_auc": 0.9981286666666667,
+      "val_best_threshold": 0.6343122304677964,
+      "val_best_threshold_accuracy": 0.981,
+      "val_best_threshold_auc": 0.9981286666666667,
+      "val_best_threshold_f1": 0.9811320754716981,
+      "val_f1": 0.9799143891998683
+    },
+    {
+      "epoch": 3,
+      "train_accuracy": 0.983,
+      "train_loss": 0.04426242536444355,
+      "val_accuracy": 0.9801666666666666,
+      "val_auc": 0.9984495555555556,
+      "val_best_threshold": 0.1805004186034191,
+      "val_best_threshold_accuracy": 0.983,
+      "val_best_threshold_auc": 0.9984495555555556,
+      "val_best_threshold_f1": 0.9831349206349206,
+      "val_f1": 0.980103661595051
+    },
+    {
+      "epoch": 4,
+      "train_accuracy": 0.9859629629629629,
+      "train_loss": 0.03587772881632878,
+      "val_accuracy": 0.9838333333333333,
+      "val_auc": 0.9987523333333334,
+      "val_best_threshold": 0.46848537200689266,
+      "val_best_threshold_accuracy": 0.984,
+      "val_best_threshold_auc": 0.9987523333333334,
+      "val_best_threshold_f1": 0.9840319361277445,
+      "val_f1": 0.9838467943380517
+    }
+  ],
+  "image_size": 224,
+  "model": "convnext_tiny",
+  "model_path": "models/deep_convnext_tiny.pt",
+  "samples": 60000
+}

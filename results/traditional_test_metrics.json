@@ -1,0 +1,11 @@
+{
+  "bad_files": 0,
+  "data_dir": "/home/devon/.cache/kagglehub/datasets/manjilkarki/deepfake-and-real-images/versions/1/Dataset",
+  "metrics": {
+    "accuracy": 0.7384685923888125,
+    "auc": 0.8198856735201826,
+    "f1": 0.7340544572920552
+  },
+  "model_path": "models/traditional_hog_lbp_svm.joblib",
+  "samples": 10905
+}

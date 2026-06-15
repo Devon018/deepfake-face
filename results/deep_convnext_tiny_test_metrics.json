@@ -1,0 +1,13 @@
+{
+  "data_dir": "/home/devon/.cache/kagglehub/datasets/manjilkarki/deepfake-and-real-images/versions/1/Dataset",
+  "ensemble_size": 1,
+  "metrics": {
+    "accuracy": 0.9061898211829436,
+    "auc": 0.9805431516934293,
+    "f1": 0.8994199193786255
+  },
+  "model_path": "models/deep_convnext_tiny.pt",
+  "samples": 10905,
+  "threshold": 0.46848537200689266,
+  "tta": false
+}
